@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Arkansas Film & Talent Database</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+.card { border: 1px solid #ccc; padding: 15px; margin-top: 15px; border-radius: 8px; }
+ul { padding-left: 20px; }
+img { max-width: 300px; margin-top: 10px; }
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+.error { color: red; }
+</style>
+</head>
+<body>
+
+<h1>Arkansas Film & Talent Database</h1>
+
+<div class="card">
+<input type="text" id="movieInput" placeholder="Enter movie name">
+<button onclick="searchMovie()">Search</button>
+</div>
+
+<div class="card">
+<h2>Arkansas Movies</h2>
+<ul id="arkMovies"></ul>
+</div>
+
+<div class="card">
+<h2>Arkansas Actors</h2>
+<ul id="arkActors"></ul>
+</div>
+
+<div class="card">
+<h2 id="title"></h2>
+<div id="details"></div>
+<h3>Cast</h3>
+<ul id="castList"></ul>
+</div>
+
+<script src="ActorsMovies.js"></script>
+<script>
+
+var api_key = "1dbb33f7a7dfefcf65d7d992019846b3";
+
+const actors = JSON.parse(Actors);
+const movies = JSON.parse(Movies);
+
+buildLists();
+
+function buildLists(){
+  var m = document.getElementById("arkMovies");
+  movies.forEach(movie=>{
+    var li = document.createElement("li");
+    li.innerHTML = "<a href='#' onclick='quickSearch(\""+movie+"\")'>"+movie+"</a>";
+    m.appendChild(li);
+  });
+
+  var a = document.getElementById("arkActors");
+  actors.forEach(actor=>{
+    var li = document.createElement("li");
+    li.innerHTML = "<a href='#' onclick='searchActor(\""+actor+"\")'>"+actor+"</a>";
+    a.appendChild(li);
+  });
+}
+
+function quickSearch(title){
+  document.getElementById("movieInput").value = title;
+  searchMovie();
+}
+
+function searchMovie(){
+  var name = document.getElementById("movieInput").value;
+  if(!name) return;
+
+  fetch("https://api.themoviedb.org/3/search/movie?api_key="+api_key+"&query="+encodeURIComponent(name))
+  .then(r=>r.json())
+  .then(data=>{
+    if(!data.results.length){
+      document.getElementById("details").innerHTML = "<p class='error'>Movie not found</p>";
+      return;
+    }
+    var id = data.results[0].id;
+    loadMovie(id);
+    loadCast(id);
+  });
+}
+
+function loadMovie(id){
+  fetch("https://api.themoviedb.org/3/movie/"+id+"?api_key="+api_key)
+  .then(r=>r.json())
+  .then(m=>{
+    document.getElementById("title").innerText = m.title;
+    document.getElementById("details").innerHTML =
+      "<p>"+m.overview+"</p>" +
+      "<img src='https://image.tmdb.org/t/p/w500"+m.poster_path+"'>";
+  });
+}
+
+function loadCast(id){
+  fetch("https://api.themoviedb.org/3/movie/"+id+"/credits?api_key="+api_key)
+  .then(r=>r.json())
+  .then(data=>{
+    var list = document.getElementById("castList");
+    list.innerHTML="";
+    data.cast.slice(0,10).forEach(actor=>{
+      var li = document.createElement("li");
+      li.innerHTML =
+        "<a href='ActorPage.html?actorId="+actor.id+"'>"+
+        actor.name+
+        "</a> as "+actor.character;
+      list.appendChild(li);
+    });
+  });
+}
+
+function searchActor(name){
+  fetch("https://api.themoviedb.org/3/search/person?api_key="+api_key+"&query="+encodeURIComponent(name))
+  .then(r=>r.json())
+  .then(data=>{
+    if(data.results.length){
+      window.location.href="ActorPage.html?actorId="+data.results[0].id;
+    }
+  });
+}
+
+</script>
+</body>
+</html>

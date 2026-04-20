@@ -1,0 +1,2 @@
+const Actors = '["Mary Steenburgen","Billy Bob Thornton","James Bridges","Melinda Dillon","Tess Harper","Lela Rochon"]';
+const Movies = '["Mud","A Soldier\'s Story","Tuskegee Airmen","Biloxi Blues","Primary Colors","Sling Blade"]';

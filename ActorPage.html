@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Actor Details</title>
+<style>
+body { font-family: Arial; padding: 20px; }
+.card { border:1px solid #ccc; padding:15px; border-radius:8px; }
+img { max-width:300px; margin-top:10px; }
+</style>
+</head>
+<body>
+
+<a href="index.html">← Back</a>
+
+<div class="card">
+<h1 id="name"></h1>
+<div id="info"></div>
+<h2>Filmography</h2>
+<ul id="films"></ul>
+</div>
+
+<script>
+
+var api_key = "1dbb33f7a7dfefcf65d7d992019846b3";
+
+var params = new URLSearchParams(window.location.search);
+var actorId = params.get("actorId");
+
+if(!actorId){
+  document.getElementById("info").innerHTML="Missing actorId";
+}else{
+  loadActor(actorId);
+  loadFilms(actorId);
+}
+
+function loadActor(id){
+  fetch("https://api.themoviedb.org/3/person/"+id+"?api_key="+api_key)
+  .then(r=>r.json())
+  .then(p=>{
+    document.getElementById("name").innerText=p.name;
+    document.getElementById("info").innerHTML=
+      "<p>"+(p.biography||"No biography")+"</p>"+
+      "<img src='https://image.tmdb.org/t/p/w500"+p.profile_path+"'>";
+  });
+}
+
+function loadFilms(id){
+  fetch("https://api.themoviedb.org/3/person/"+id+"/movie_credits?api_key="+api_key)
+  .then(r=>r.json())
+  .then(data=>{
+    var list=document.getElementById("films");
+    data.cast.slice(0,20).forEach(m=>{
+      var li=document.createElement("li");
+      li.innerHTML=
+        "<a href='index.html?movie="+encodeURIComponent(m.title)+"'>"+
+        m.title+
+        "</a>";
+      list.appendChild(li);
+    });
+  });
+}
+
+</script>
+</body>
+</html>	
